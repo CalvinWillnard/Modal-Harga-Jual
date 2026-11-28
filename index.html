@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modal & Margin — Catatan Dagang</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#5757c8">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#172033;--muted:#69758a;--line:#e5e9f2;--brand:#5b5bd6;--brand2:#8585f3;--green:#16866a;--red:#c24f61;--amber:#b7791f;--shadow:0 12px 34px rgba(28,39,70,.08)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:linear-gradient(120deg,#292b65,#5757c8 62%,#8888ee);color:#fff;padding:28px 20px 24px}
+.wrap{max-width:1180px;margin:auto;padding:0 16px}header .wrap{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
+h1{font-size:clamp(25px,4vw,34px);margin:0;font-weight:800;letter-spacing:-.7px}header p{margin:5px 0 0;color:#e6e7ff}
+.brandmark{font-size:30px;background:#ffffff22;border:1px solid #ffffff44;border-radius:16px;padding:10px 14px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
+nav button{border:1px solid var(--line);background:#fff;color:var(--muted);padding:10px 15px;border-radius:12px;font-weight:700;cursor:pointer}
+nav button.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+main{padding:0 0 40px}.panel{display:none}.panel.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.stat,.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.stat{padding:17px}.stat .label{color:var(--muted);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}.stat strong{display:block;font-size:clamp(18px,2.5vw,25px);margin-top:7px;letter-spacing:-.5px}.stat small{color:var(--muted)}
+.card{padding:20px;margin-bottom:16px}.cardhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+h2{font-size:19px;margin:0;letter-spacing:-.3px}h3{font-size:15px;margin:0 0 10px}
+.formgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+label{display:block;font-size:12px;font-weight:750;color:var(--muted);margin-bottom:6px}
+input,select,textarea{width:100%;border:1px solid #dce1ed;border-radius:10px;padding:11px 12px;background:#fbfcff;color:var(--ink);font:inherit;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--brand2);box-shadow:0 0 0 3px #8585f322}
+.field{min-width:0}.wide{grid-column:1/-1}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.btn{border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:750;cursor:pointer;background:#eef0ff;color:var(--brand)}
+.btn.primary{background:var(--brand);color:white}.btn.ghost{background:#f1f3f8;color:#526078}.btn.danger{background:#fff0f2;color:var(--red)}.btn.small{padding:7px 10px;font-size:12px}
+.note{font-size:12px;color:var(--muted);background:#f6f7fc;border-radius:10px;padding:10px 12px;margin-top:12px}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px}table{border-collapse:collapse;width:100%;min-width:760px;background:#fff}th,td{text-align:left;padding:12px 13px;border-bottom:1px solid var(--line);vertical-align:top;font-size:13px}th{background:#f8f9fd;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap}tr:last-child td{border-bottom:0}.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.tag{display:inline-block;padding:4px 8px;border-radius:8px;font-size:11px;font-weight:800;background:#eef0ff;color:var(--brand)}.tag.green{background:#e8f7f1;color:var(--green)}.tag.amber{background:#fff5e4;color:var(--amber)}
+.empty{text-align:center;padding:30px;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.mini{padding:14px;border:1px solid var(--line);border-radius:12px;background:#fafbff}.mini span{display:block;color:var(--muted);font-size:12px}.mini b{font-size:19px}
+hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){header{padding:22px 0}.grid{gap:9px}.stat{padding:12px}.formgrid{grid-template-columns:1fr}.card{padding:15px}.kpis{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div><h1>Modal & Margin</h1><p>Catatan dagang yang rapi — dari barang masuk sampai untung bersih.</p></div><div class="brandmark">✦</div></div></header>
+<div class="wrap">
+<nav>
+<button class="active" data-tab="overview">Ringkasan</button>
+<button data-tab="batch">Pembelian / Modal</button>
+<button data-tab="inventory">Inventaris</button>
+<button data-tab="sales">Penjualan & Untung</button>
+<button data-tab="history">Riwayat & Backup</button>
+</nav>
+<main>
+<section id="overview" class="panel active">
+<div class="grid" id="stats"></div>
+<div class="card"><div class="cardhead"><h2>Ikhtisar usaha</h2><span class="tag">Semua catatan</span></div><div class="kpis" id="overviewDetails"></div><div class="note">Modal produk dihitung dari harga beli + biaya produk + alokasi biaya masuk (shipping internasional/lokal dan biaya toko ke gudang). Biaya pembelian dicatat terpisah dari biaya ekspedisi saat mengirim ke pelanggan.</div></div>
+<div class="card"><div class="cardhead"><h2>Produk terbaru</h2><button class="btn small" onclick="switchTab('inventory')">Lihat inventaris →</button></div><div id="recentProducts"></div></div>
+</section>
+<section id="batch" class="panel">
+<div class="card"><div class="cardhead"><h2>1. Catat pembelian / batch baru</h2><span class="tag">Biaya masuk</span></div>
+<div class="formgrid">
+<div class="field"><label>Nama batch / supplier</label><input id="batchName" placeholder="Contoh: Restock November"></div>
+<div class="field"><label>Kategori barang</label><input id="batchCategory" placeholder="Contoh: Aksesori"></div>
+<div class="field"><label>Tanggal pembelian</label><input id="batchDate" type="date"></div>
+<div class="field"><label>Shipping sampai Indonesia / rumah (Rp)</label><input id="inShip" type="number" min="0" value="0"></div>
+<div class="field"><label>Delivery toko → warehouse (Rp)</label><input id="storeWh" type="number" min="0" value="0"></div>
+<div class="field"><label>Pajak / biaya impor batch (Rp)</label><input id="importTax" type="number" min="0" value="0"></div>
+<div class="field"><label>Biaya masuk lain (Rp)</label><input id="otherInbound" type="number" min="0" value="0"></div>
+<div class="field"><label>Metode alokasi biaya masuk</label><select id="allocation"><option value="value">Proporsional harga barang (nilai)</option><option value="qty">Proporsional jumlah unit</option><option value="equal">Dibagi rata per produk</option></select></div>
+<div class="field"><label>Target keuntungan (%) — markup modal</label><input id="profitTarget" type="number" min="0" step="0.1" value="30"></div>
+</div>
+<div class="note">Biaya masuk batch akan dibagi ke setiap produk sesuai metode alokasi. Untuk biaya berdasarkan berat/volume, pilih alokasi yang paling mendekati atau masukkan sebagai biaya tambahan produk.</div>
+<hr><h3>2. Tambahkan produk ke batch</h3>
+<div class="formgrid">
+<div class="field"><label>Nama produk / SKU</label><input id="pName" placeholder="Contoh: Case transparan"></div>
+<div class="field"><label>Kategori (boleh berbeda)</label><input id="pCategory" placeholder="Contoh: Phone case"></div>
+<div class="field"><label>Jumlah dibeli (unit)</label><input id="pQty" type="number" min="1" value="1"></div>
+<div class="field"><label>Harga beli per unit (Rp)</label><input id="pPrice" type="number" min="0" placeholder="Harga dari supplier"></div>
+<div class="field"><label>Biaya tambahan produk (Rp total)</label><input id="pExtra" type="number" min="0" value="0"></div>
+<div class="field"><label>Catatan / varian</label><input id="pNote" placeholder="Warna, ukuran, link supplier…"></div>
+</div><div class="actions"><button class="btn primary" onclick="addDraft()">＋ Tambahkan ke daftar batch</button><button class="btn ghost" onclick="clearDraft()">Kosongkan daftar</button></div>
+<div id="draftTable" style="margin-top:16px"></div>
+<div class="actions"><button class="btn primary" onclick="saveBatch()">Simpan pembelian & hitung modal</button></div>
+<div id="batchPreview" class="note">Tambahkan produk untuk melihat perkiraan modal dan harga jual.</div>
+</div>
+</section>
+<section id="inventory" class="panel">
+<div class="card"><div class="cardhead"><h2>Inventaris produk</h2><span class="tag">Belum terjual / tersedia</span></div>
+<div class="formgrid"><div class="field wide"><label>Cari produk / kategori / SKU</label><input id="invSearch" oninput="renderInventory()" placeholder="Ketik nama atau kategori…"></div></div>
+<div id="inventoryTable" style="margin-top:14px"></div></div>
+</section>
+<section id="sales" class="panel">
+<div class="card"><div class="cardhead"><h2>Catat barang terjual</h2><span class="tag green">Biaya keluar opsional</span></div>
+<div class="formgrid">
+<div class="field"><label>Produk</label><select id="saleProduct"></select></div>
+<div class="field"><label>Jumlah terjual</label><input id="saleQty" type="number" min="1" value="1"></div>
+<div class="field"><label>Harga jual per unit (Rp)</label><input id="salePrice" type="number" min="0" placeholder="Isi harga aktual"></div>
+<div class="field"><label>Ekspedisi ke pembeli (Rp)</label><input id="saleShip" type="number" min="0" value="0"></div>
+<div class="field"><label>Pajak transaksi (Rp)</label><input id="saleTax" type="number" min="0" value="0"></div>
+<div class="field"><label>Biaya tambahan / mendadak (Rp)</label><input id="saleOther" type="number" min="0" value="0"></div>
+<div class="field wide"><label>Catatan transaksi</label><input id="saleNote" placeholder="Nomor order, ekspedisi, tujuan…"></div>
+</div><div class="actions"><button class="btn primary" onclick="recordSale()">Catat penjualan</button></div>
+<div class="note">Untung kotor = (harga jual − modal unit) × jumlah. Untung bersih = untung kotor − ekspedisi − pajak − biaya tambahan. Biaya pengiriman yang dibayar pembeli dapat dimasukkan ke harga jual atau dicatat sebagai pendapatan ongkir pada catatan.</div></div>
+<div class="card"><div class="cardhead"><h2>Riwayat penjualan</h2></div><div id="salesTable"></div></div>
+</section>
+<section id="history" class="panel">
+<div class="card"><div class="cardhead"><h2>Riwayat pembelian & harga modal</h2><span class="tag">Referensi restock</span></div><div id="batchHistory"></div></div>
+<div class="card"><div class="cardhead"><h2>Catatan untung & modal</h2></div><div id="ledger"></div></div>
+<div class="card"><div class="cardhead"><h2>Backup data</h2></div><p style="color:var(--muted);font-size:13px">Data tersimpan di browser/perangkat ini. Ekspor backup secara berkala agar catatan aman saat ganti HP atau browser.</p><div class="actions"><button class="btn primary" onclick="exportData()">Ekspor backup JSON</button><label class="btn ghost" style="margin:0;cursor:pointer">Impor backup JSON<input type="file" accept=".json,application/json" onchange="importData(event)" hidden></label><button class="btn danger" onclick="resetData()">Hapus semua data</button></div></div>
+</section>
+</main><footer>Modal & Margin • Data tersimpan lokal di browser perangkat ini</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const rupiah=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Number(n)||0);
+const num=id=>Math.max(0,Number($(id).value)||0);
+let db=JSON.parse(localStorage.getItem('modalMarginDB')||'{"products":[],"batches":[],"sales":[]}');
+let draft=[];
+function saveDB(){localStorage.setItem('modalMarginDB',JSON.stringify(db));renderAll()}
+function switchTab(id){document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));if(id==='sales')renderSaleSelect();if(id==='batch')renderDraft()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+$('batchDate').value=new Date().toISOString().slice(0,10);
+function addDraft(){let name=$('pName').value.trim(),qty=Math.floor(num('pQty')),price=num('pPrice');if(!name||qty<1){alert('Isi nama produk dan jumlah minimal 1.');return}
+draft.push({name,category:$('pCategory').value.trim()||$('batchCategory').value.trim()||'Umum',qty,price,extra:num('pExtra'),note:$('pNote').value.trim()});
+['pName','pCategory','pPrice','pExtra','pNote'].forEach(x=>$(x).value='');$('pQty').value=1;renderDraft()}
+function clearDraft(){draft=[];renderDraft()}
+function draftTotals(){let totalValue=draft.reduce((s,p)=>s+p.qty*p.price,0),totalQty=draft.reduce((s,p)=>s+p.qty,0),inbound=num('inShip')+num('storeWh')+num('importTax')+num('otherInbound');return {totalValue,totalQty,inbound}}
+function renderDraft(){let t=draftTotals();$('draftTable').innerHTML=draft.length?`<div class="tablewrap"><table><thead><tr><th>Produk</th><th>Qty</th><th class="num">Harga/unit</th><th class="num">Nilai beli</th><th></th></tr></thead><tbody>${draft.map((p,i)=>`<tr><td><b>${esc(p.name)}</b><br><small>${esc(p.category)}</small></td><td>${p.qty}</td><td class="num">${rupiah(p.price)}</td><td class="num">${rupiah(p.qty*p.price)}</td><td><button class="btn danger small" onclick="draft.splice(${i},1);renderDraft()">Hapus</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Belum ada produk di batch ini.</div>';
+let alloc=$('allocation').value, target=num('profitTarget');let totalCost=draft.reduce((s,p)=>s+p.qty*p.price+p.extra,0)+t.inbound;
+$('batchPreview').innerHTML=draft.length?`Perkiraan total modal batch: <b>${rupiah(totalCost)}</b> · Target markup ${target}% · Total unit ${t.totalQty}. Harga jual rekomendasi dihitung setelah disimpan.`:'Tambahkan produk untuk melihat perkiraan modal dan harga jual.'}
+['inShip','storeWh','importTax','otherInbound','allocation','profitTarget'].forEach(id=>$(id).addEventListener('input',renderDraft));
+function saveBatch(){if(!draft.length){alert('Tambahkan minimal satu produk.');return}let t=draftTotals(),batchId=Date.now().toString(),alloc=$('allocation').value,target=num('profitTarget'),date=$('batchDate').value||new Date().toISOString().slice(0,10),name=$('batchName').value.trim()||'Pembelian';
+let base=draft.reduce((s,p)=>s+p.qty*p.price,0),qtyTotal=draft.reduce((s,p)=>s+p.qty,0),each=draft.length?t.inbound/draft.length:0;
+let batch={id:batchId,name,date,shipping:num('inShip'),storeWh:num('storeWh'),tax:num('importTax'),other:num('otherInbound'),allocation:alloc,target,items:[]};
+draft.forEach(p=>{let share=alloc==='value'?(base?p.qty*p.price/base*t.inbound:0):alloc==='qty'?(qtyTotal?p.qty/qtyTotal*t.inbound:0):each;let landed=p.qty*p.price+p.extra+share,unit=landed/p.qty,sp=unit*(1+target/100),margin=sp?((sp-unit)/sp*100):0;
+let prod={id:batchId+'-'+Math.random().toString(36).slice(2,8),name:p.name,category:p.category,note:p.note,qtyBought:p.qty,qtyAvailable:p.qty,qtySold:0,buyUnit:p.price,extra:p.extra,inboundShare:share,unitCost:unit,landedTotal:landed,suggestedPrice:Math.ceil(sp),targetMarkup:target,targetMargin:margin,batchId,date,priceHistory:[{date,unitCost:unit,buyUnit:p.price,qty:p.qty,batchId}]};
+db.products.push(prod);batch.items.push({productId:prod.id,name:prod.name,qty:p.qty,unitCost:unit,landedTotal:landed,suggestedPrice:prod.suggestedPrice})});
+db.batches.unshift(batch);draft=[];['batchName','batchCategory'].forEach(x=>$(x).value='');['inShip','storeWh','importTax','otherInbound'].forEach(x=>$(x).value=0);renderDraft();saveDB();alert('Pembelian tersimpan. Modal dan harga rekomendasi sudah dihitung.');switchTab('inventory')}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function productBy(id){return db.products.find(p=>p.id===id)}
+function renderInventory(){let q=($('invSearch').value||'').toLowerCase(),ps=db.products.filter(p=>(p.name+' '+p.category+' '+p.note).toLowerCase().includes(q));$('inventoryTable').innerHTML=ps.length?`<div class="tablewrap"><table><thead><tr><th>Produk</th><th>Stok</th><th class="num">Modal/unit</th><th class="num">Saran jual</th><th class="num">Markup / margin</th><th>Restock</th></tr></thead><tbody>${ps.map(p=>`<tr><td><b>${esc(p.name)}</b><br><small>${esc(p.category)} · ${esc(p.date)}</small><br><small>${esc(p.note||'')}</small></td><td><b>${p.qtyAvailable}</b> tersedia<br><small>${p.qtySold} terjual</small></td><td class="num">${rupiah(p.unitCost)}</td><td class="num"><b>${rupiah(p.suggestedPrice)}</b></td><td class="num">${p.targetMarkup}% / ${p.targetMargin.toFixed(1)}%</td><td><button class="btn small" onclick="restock('${p.id}')">Restock ↗</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Produk belum tercatat.</div>'}
+function restock(id){let p=productBy(id);if(!p)return;switchTab('batch');$('batchName').value='Restock '+p.name;$('batchCategory').value=p.category;$('pName').value=p.name;$('pCategory').value=p.category;$('pPrice').value=p.buyUnit;$('pQty').value=1;$('pExtra').value=0;$('pNote').value=p.note;window.scrollTo({top:0,behavior:'smooth'})}
+function renderSaleSelect(){let available=db.products.filter(p=>p.qtyAvailable>0);$('saleProduct').innerHTML=available.map(p=>`<option value="${p.id}">${esc(p.name)} — stok ${p.qtyAvailable} — modal ${rupiah(p.unitCost)}</option>`).join('')||'<option value="">Tidak ada stok tersedia</option>';let p=productBy($('saleProduct').value);if(p)$('salePrice').value=p.suggestedPrice}
+$('saleProduct').onchange=()=>{let p=productBy($('saleProduct').value);if(p)$('salePrice').value=p.suggestedPrice}
+function recordSale(){let p=productBy($('saleProduct').value),qty=Math.floor(num('saleQty')),price=num('salePrice');if(!p||qty<1||qty>p.qtyAvailable){alert('Pilih produk dan jumlah yang tersedia.');return}let gross=(price-p.unitCost)*qty,expenses=num('saleShip')+num('saleTax')+num('saleOther'),net=gross-expenses;
+let sale={id:Date.now().toString(),date:new Date().toISOString().slice(0,10),productId:p.id,name:p.name,qty,unitCost:p.unitCost,price,revenue:price*qty,cogs:p.unitCost*qty,gross,shipping:num('saleShip'),tax:num('saleTax'),other:num('saleOther'),expenses,net,note:$('saleNote').value.trim()};
+p.qtyAvailable-=qty;p.qtySold+=qty;db.sales.unshift(sale);saveDB();$('saleQty').value=1;['saleShip','saleTax','saleOther','saleNote'].forEach(x=>$(x).value=0);renderSaleSelect();alert('Penjualan dicatat. Untung bersih: '+rupiah(net))}
+function deleteSale(id){if(!confirm('Hapus transaksi ini dan kembalikan stok?'))return;let s=db.sales.find(x=>x.id===id);if(s){let p=productBy(s.productId);if(p){p.qtyAvailable+=s.qty;p.qtySold=Math.max(0,p.qtySold-s.qty)}db.sales=db.sales.filter(x=>x.id!==id);saveDB()}}
+function renderSales(){let ss=db.sales;$('salesTable').innerHTML=ss.length?`<div class="tablewrap"><table><thead><tr><th>Tanggal / produk</th><th>Qty</th><th class="num">Penjualan</th><th class="num">Untung kotor</th><th class="num">Biaya kirim + lain</th><th class="num">Untung bersih</th><th></th></tr></thead><tbody>${ss.map(s=>`<tr><td><b>${esc(s.name)}</b><br><small>${s.date} · ${esc(s.note)}</small></td><td>${s.qty}</td><td class="num">${rupiah(s.revenue)}</td><td class="num">${rupiah(s.gross)}</td><td class="num">${rupiah(s.expenses)}</td><td class="num"><b style="color:${s.net>=0?'var(--green)':'var(--red)'}">${rupiah(s.net)}</b></td><td><button class="btn danger small" onclick="deleteSale('${s.id}')">Batalkan</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Belum ada penjualan.</div>'}
+function renderHistory(){ $('batchHistory').innerHTML=db.batches.length?`<div class="tablewrap"><table><thead><tr><th>Batch / tanggal</th><th>Produk</th><th class="num">Total biaya masuk</th><th class="num">Modal batch</th><th>Metode alokasi</th></tr></thead><tbody>${db.batches.map(b=>{let inbound=b.shipping+b.storeWh+b.tax+b.other,total=b.items.reduce((s,i)=>s+i.landedTotal,0);return `<tr><td><b>${esc(b.name)}</b><br><small>${b.date}</small></td><td>${b.items.map(i=>esc(i.name)+' × '+i.qty).join('<br>')}</td><td class="num">${rupiah(inbound)}</td><td class="num"><b>${rupiah(total)}</b></td><td>${b.allocation==='value'?'Nilai':b.allocation==='qty'?'Jumlah':'Rata per produk'}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Riwayat pembelian masih kosong.</div>';
+let acquisition=db.products.reduce((s,p)=>s+p.landedTotal,0),salesRevenue=db.sales.reduce((s,x)=>s+x.revenue,0),gross=db.sales.reduce((s,x)=>s+x.gross,0),out=db.sales.reduce((s,x)=>s+x.expenses,0),net=db.sales.reduce((s,x)=>s+x.net,0);
+$('ledger').innerHTML=`<div class="kpis"><div class="mini"><span>Total modal pembelian produk (tercatat)</span><b>${rupiah(acquisition)}</b></div><div class="mini"><span>Total pendapatan penjualan</span><b>${rupiah(salesRevenue)}</b></div><div class="mini"><span>Total untung kotor</span><b>${rupiah(gross)}</b></div><div class="mini"><span>Total biaya ekspedisi/pajak/lain</span><b>${rupiah(out)}</b></div><div class="mini"><span>Total untung bersih</span><b style="color:${net>=0?'var(--green)':'var(--red)'}">${rupiah(net)}</b></div><div class="mini"><span>Modal stok belum terjual</span><b>${rupiah(db.products.reduce((s,p)=>s+p.qtyAvailable*p.unitCost,0))}</b></div></div>`}
+function renderAll(){let stock=db.products.reduce((s,p)=>s+p.qtyAvailable,0),sold=db.products.reduce((s,p)=>s+p.qtySold,0),capital=db.products.reduce((s,p)=>s+p.landedTotal,0),inventory=db.products.reduce((s,p)=>s+p.qtyAvailable*p.unitCost,0),gross=db.sales.reduce((s,x)=>s+x.gross,0),net=db.sales.reduce((s,x)=>s+x.net,0);
+$('stats').innerHTML=[['Modal pembelian tercatat',rupiah(capital),'Total landed cost produk'],['Nilai modal stok',rupiah(inventory),stock+' unit belum terjual'],['Barang terjual',sold+' unit',db.sales.length+' transaksi'],['Untung bersih',rupiah(net),'Untung kotor '+rupiah(gross)]].map(a=>`<div class="stat"><div class="label">${a[0]}</div><strong>${a[1]}</strong><small>${a[2]}</small></div>`).join('');
+$('overviewDetails').innerHTML=[['Unit tersedia',stock],['Total unit terjual',sold],['Biaya pengiriman & lainnya',rupiah(db.sales.reduce((s,x)=>s+x.expenses,0))]].map(a=>`<div class="mini"><span>${a[0]}</span><b>${a[1]}</b></div>`).join('');
+let recent=db.products.slice(-5).reverse();$('recentProducts').innerHTML=recent.length?`<div class="tablewrap"><table><thead><tr><th>Produk</th><th>Stok</th><th class="num">Modal/unit</th><th class="num">Saran jual</th></tr></thead><tbody>${recent.map(p=>`<tr><td><b>${esc(p.name)}</b><br><small>${esc(p.category)}</small></td><td>${p.qtyAvailable}</td><td class="num">${rupiah(p.unitCost)}</td><td class="num">${rupiah(p.suggestedPrice)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Mulai dengan mencatat pembelian pertama.</div>';
+renderInventory();renderSales();renderHistory();renderSaleSelect()}
+function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='modal-margin-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.products||!d.batches||!d.sales)throw 0;if(confirm('Impor backup akan mengganti data yang ada. Lanjutkan?')){db=d;saveDB();alert('Backup berhasil diimpor.')}}catch(err){alert('File backup tidak valid.')}};r.readAsText(f)}
+function resetData(){if(confirm('Hapus SEMUA data Modal & Margin dari browser ini? Pastikan sudah ekspor backup.')){db={products:[],batches:[],sales:[]};saveDB()}}
+renderAll();
+</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("service-worker.js").catch(()=>{}));}</script>
+</body>
+</html>
